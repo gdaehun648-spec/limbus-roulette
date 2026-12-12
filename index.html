@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>거울던전 덱 룰렛</title>
+<meta name="description" content="림버스 컴퍼니 거울던전에서 어떤 덱으로 돌지 정해주는 랜덤 룰렛. 소속 덱을 원판에 올리고 추출하면 제약 카드도 함께 뽑힙니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--p1:#0e0d0c;--p2:#181512;--line:#2e2820;--ink:#eee4cc;--dim:#9c8d74;--gold:#f2b632;--amber:#d98a1c;--red:#a3161f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif KR",serif;font-weight:900;line-height:1.05;margin:0;letter-spacing:-.03em}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1a0607 0%,#000 100%)}
+.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:28px 20px}
+.top small{display:block;color:var(--gold);font-size:13px;letter-spacing:.2em;margin-bottom:6px}
+.top h1{font-size:clamp(36px,6vw,60px);font-weight:900;letter-spacing:-.03em}
+.top p{margin:0;color:var(--dim);font-size:15px}
+.top p b{color:var(--red);font-weight:700}
+</style>
+<header class="top"><div class="wrap">
+<div><small>LIMBUS COMPANY · MIRROR DUNGEON</small><h1>거울던전 덱 룰렛</h1></div>
+<p>관리자님, 이번 거던 편성은 <b>거울</b>이 정합니다.</p>
+</div></header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px;padding-block:34px}
+@media(max-width:880px){.stage{grid-template-columns:minmax(0,1fr)}}
+.wheelbox{position:relative;width:100%;max-width:560px;margin:64px auto 0;aspect-ratio:1}
+.crown{position:absolute;top:-62px;left:50%;transform:translateX(-50%);width:92px;height:74px;z-index:1}
+#wheel{width:100%;height:100%;display:block}
+.pin{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:34px;height:52px;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.7))}
+.hub{position:absolute;inset:0;margin:auto;width:23%;height:23%;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a1f14,#000 70%);border:3px solid var(--gold);color:var(--gold);font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(20px,3.8vw,32px);letter-spacing:.06em;text-indent:.06em;display:grid;place-items:center;box-shadow:0 0 0 6px #000,0 0 0 7px var(--line),0 6px 24px rgba(0,0,0,.7);transition:transform .15s}
+.hub:hover{transform:scale(1.04)}
+.hub:disabled{cursor:wait;transform:none;color:var(--dim)}
+.res{background:var(--p1);border:1px solid var(--line);border-left:4px solid var(--red);padding:22px 22px 20px;margin-top:26px;min-height:170px}
+.res small{color:var(--dim);font-size:14px}
+.res h2{font-size:clamp(32px,5vw,46px);color:var(--gold);margin:6px 0 10px}
+.res .tag{display:inline-block;font-size:13px;padding:2px 10px;border:1px solid var(--gold);color:var(--gold);margin-right:6px}
+.res .tip{margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:16px}
+.card{background:var(--p2);border:1px solid var(--line);border-top:3px solid var(--red);padding:10px 12px;animation:dr .5s ease both}
+.card small{display:block;font-size:13px;color:var(--dim)}
+.card b{font-size:16px}
+@keyframes dr{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.res.flash{animation:fl .7s ease}
+@keyframes fl{0%{border-left-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}100%{box-shadow:none}}
+</style>
+<main class="wrap stage">
+<section>
+<div class="wheelbox">
+<svg class="crown" viewBox="0 0 92 74" aria-hidden="true"><circle cx="46" cy="22" r="18" fill="none" stroke="#8a6420" stroke-width="7"/><circle cx="46" cy="22" r="18" fill="none" stroke="#f2b632" stroke-width="2"/><rect x="33" y="38" width="26" height="22" rx="3" fill="#8a6420" stroke="#f2b632" stroke-width="2"/><path d="M37 41v16M41 41v16M45 41v16M49 41v16M53 41v16" stroke="#2a1d08" stroke-width="2"/><rect x="38" y="58" width="16" height="16" fill="#6b4c16" stroke="#f2b632" stroke-width="2"/></svg>
+<svg class="pin" viewBox="0 0 34 52" aria-hidden="true"><path d="M17 52 L2 14 A15 15 0 1 1 32 14 Z" fill="#9e1b22" stroke="#f2b632" stroke-width="2"/><circle cx="17" cy="15" r="5" fill="#f2b632"/></svg>
+<canvas id="wheel" width="1000" height="1000" aria-label="덱 룰렛 원판"></canvas>
+<button class="hub" id="spin">추출</button>
+</div>
+<div class="res" id="res" aria-live="polite">
+<small id="rsub">덱과 제약을 고르고 가운데 추출 버튼을 누르세요.</small>
+<h2 id="rname">?</h2>
+<div id="rmeta"></div>
+<div class="cards" id="rcards"></div>
+</div>
+</section>
+
+<style>
+.side h3{font-size:24px;margin:0 0 6px}
+.count{color:var(--dim);font-size:14px;margin:0 0 14px}
+.grp{background:var(--p1);border:1px solid var(--line);padding:16px;margin-bottom:14px}
+.grp header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.grp header b{font-family:"Noto Serif KR",serif;font-weight:800;font-size:18px;color:var(--gold)}
+.grp header span{display:flex;gap:6px}
+.mini{background:none;border:1px solid var(--line);color:var(--dim);padding:6px 10px;font-size:13px;min-height:36px}
+.mini:hover{color:var(--ink);border-color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--dim);padding:7px 12px;font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.chip[aria-pressed=true]{background:var(--p2);border-color:var(--gold);color:var(--ink)}
+.chip[aria-pressed=true]::before{content:"";width:7px;height:7px;background:var(--gold);transform:rotate(45deg);flex:none}
+.chip .x{opacity:.6;font-style:normal;margin-left:2px}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1;font-size:16px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;border-radius:0}
+.btn{border:1px solid var(--gold);background:var(--red);color:#f6ead0;padding:0 16px;min-height:44px;font-weight:700}
+.num{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.num span{font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{background:none;border:0;border-right:1px solid var(--line);color:var(--dim);min-width:44px;min-height:40px;font-weight:700}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--red);color:#f6ead0}
+.note{color:var(--dim);font-size:13px;margin:10px 0 0}
+</style>
+<aside class="side">
+<h3>원판에 올릴 덱</h3>
+<p class="count" id="count"></p>
+<p class="note" style="margin:-8px 0 14px">인격이 5~6개가 안 되는 소속은 남는 자리를 비슷한 키워드 인격으로 채우세요.</p>
+<div id="groups"></div>
+
+<div class="grp">
+<header><b>내 덱 추가</b></header>
+<form class="add" id="addf">
+<input id="addi" maxlength="24" placeholder="예: 여히스 1인클 덱" aria-label="추가할 덱 이름">
+<button class="btn">추가</button>
+</form>
+</div>
+
+<div class="grp">
+<header><b>제약 카드</b><span><button class="mini" data-call="1">전체</button><button class="mini" data-call="0">해제</button></span></header>
+<div class="num"><span>한 번에 뽑을 제약</span><div class="seg" id="nseg"></div></div>
+<div class="chips" id="cons"></div>
+<p class="note">숫자가 들어간 제약(3성 몇 개, 출전 인원 등)은 뽑힐 때마다 값이 바뀌어요. 같은 종류 제약은 한 번에 하나만 나와요.</p>
+</div>
+</aside>
+</main>
+
+<style>
+.hist{border-top:1px solid var(--line);padding-block:26px 40px}
+.hist header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hist h3{font-size:22px}
+.hist ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.hist li{background:var(--p1);border:1px solid var(--line);padding:9px 12px;font-size:15px;display:flex;gap:10px;flex-wrap:wrap}
+.hist li b{color:var(--gold);font-weight:700}
+.hist li span{color:var(--dim)}
+footer{color:var(--dim);font-size:13px;padding-bottom:30px}
+</style>
+<section class="wrap hist">
+<header><h3>최근 편성 기록</h3><button class="mini" id="clr">기록 지우기</button></header>
+<ol id="hist"></ol>
+</section>
+<footer class="wrap">팬메이드 도구입니다. 소속 덱은 커뮤니티에서 자주 쓰는 편성을 정리한 것이고, 시즌마다 쓸 만한 덱은 달라질 수 있어요.</footer>
+
+<script>
+{
+const G=[
+ {id:'wing',name:'날개(기업) 덱',items:[
+  ['W사','W사 인격 중심 충전 편성.'],
+  ['N사','N사 인격 모아서 못과 망치 들고 출근.'],
+  ['R사','R사 인격(토끼·코뿔소·순록 팀) 섞어 쓰기.'],
+  ['G사','G사 인격 모아서 굴리기.'],
+  ['T사','T사 인격 모아서 시간 맞춰 퇴근하기.'],
+  ['로보토미 E.G.O','로보토미 E.G.O 인격만으로 편성.'],
+  ['LCE E.G.O','LCE E.G.O 인격 섞어서 편성.'],
+  ['개화 E.G.O','개화 E.G.O 인격 중심으로 편성.']]},
+ {id:'assoc',name:'협회 덱',items:[
+  ['세븐 협회','세븐 협회 인격으로 파열 쌓기.'],
+  ['시 협회','시 협회 인격으로 호흡 크리티컬.'],
+  ['리우 협회','리우 협회 인격으로 화상 덱.'],
+  ['디에치 협회','디에치 협회 인격으로 침잠 쌓기.'],
+  ['츠바이 협회','츠바이 인격으로 방어하며 버티기.'],
+  ['섕크 협회','섕크 협회 인격 모아서 결투 신청.'],
+  ['제뱌찌 협회','제뱌찌 협회 인격 모아서 편성.'],
+  ['외우피 협회','외우피 협회 인격 섞어서 편성.']]},
+ {id:'grp',name:'조직·가문 덱',items:[
+  ['흑운회','흑운회 인격으로 꾸리는 출혈·참격 편성.'],
+  ['검계','검계 인격 중심 편성. 참격 피해를 끌어올려요.'],
+  ['검계 + 흑운회','검계와 흑운회를 섞은 출혈·호흡 참격 덱.'],
+  ['흑수','흑수 묘·사·유·오·미 인격 모아 편성.'],
+  ['라만차랜드','라만차랜드 혈귀 인격 모아서 출혈로 밀기.'],
+  ['르루주','오트쿠튀르::르루주 인격 모아서 편성.'],
+  ['르누아르','오트쿠튀르::르누아르 인격 모아서 편성.'],
+  ['거미집','거미집 아비·제자 인격 모아서 편성.'],
+  ['약지','약지 인격으로 타격·출혈·연계 스킬 굴리기.'],
+  ['중지','중지 인격 모아서 복수로 받아치기.'],
+  ['엄지','엄지 인격으로 탄환 몰아치기.'],
+  ['검지','검지 인격으로 지령 수행하며 굴리기.'],
+  ['피쿼드호','피쿼드호 인격 모아서 고래잡이 출항.'],
+  ['쌍갈고리 해적단','쌍갈고리 해적단 인격으로 약탈하러 가기.'],
+  ['홍원','홍원 인격 모아서 편성.'],
+  ['장미스패너 공방','장미스패너 공방 인격 모아서 편성.'],
+  ['와일드헌트','6장 인격(와일드헌트·폭풍의 언덕·에드가 가문)으로 편성.'],
+  ['LCCB','LCCB 인격 섞어서 편성.']]},
+ {id:'fix',name:'해결사 사무소 덱',items:[
+  ['해결사 사무소 아무거나','이런저런 사무소 해결사 인격만으로 편성.'],
+  ['어금니 사무소','어금니 사무소·보트 센터 인격 모아서 편성.'],
+  ['새벽 사무소','새벽 사무소 인격 모아서 편성.'],
+  ['쐐기 사무소','쐐기 사무소 인격 모아서 편성.'],
+  ['갈고리 사무소','갈고리 사무소 인격 섞어서 편성.']]}
+];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const C=[
+ {k:'3s',f:'인격',n:'3성 인격 N개까지',g:()=>{const n=R(0,4);return n?`3성(000) 인격 최대 ${n}개`:'3성(000) 인격 금지'}},
+ {k:'1s',f:'인격',n:'1성 인격 필수',g:()=>`1성(0) 인격 ${R(1,3)}명 이상 필수`},
+ {k:'lcb',f:'인격',n:'LCB 인격 필수',g:()=>`LCB 기본 인격 ${R(1,2)}명 필수`},
+ {k:'dep',f:'출전',n:'출전 인원 제한',g:()=>`출전 인원 ${R(4,6)}명 고정`},
+ {k:'ego',f:'E.G.O',n:'E.G.O 금지',g:()=>'E.G.O 사용 금지'},
+ {k:'egr',f:'E.G.O',n:'E.G.O 등급 제한',g:()=>pick(['ZAYIN E.G.O만 사용','TETH 이하 E.G.O만','HE 이하 E.G.O만','WAW 금지'])},
+ {k:'cor',f:'E.G.O',n:'침식 금지',g:()=>'E.G.O 침식 사용 금지'},
+ {k:'moon',f:'던전',n:'달의 기억 금지',g:()=>'달의 기억 금지'},
+ {k:'star',f:'던전',n:'별빛 버프 금지',g:()=>'별빛 시작 버프 사용 금지'},
+ {k:'gift',f:'던전',n:'시작 기프트 랜덤',g:()=>'시작 기프트는 아무거나 고르기'},
+ {k:'shop',f:'상점',n:'새로고침 금지',g:()=>'상점 새로고침 금지'},
+ {k:'fuse',f:'상점',n:'융합 금지',g:()=>'E.G.O 기프트 융합 금지'},
+ {k:'sell',f:'상점',n:'기프트 판매 금지',g:()=>'E.G.O 기프트 판매 금지'},
+ {k:'upg',f:'상점',n:'강화 금지',g:()=>'E.G.O 기프트 강화 금지'},
+ {k:'heal',f:'상점',n:'회복 금지',g:()=>'상점 회복 사용 금지'},
+ {k:'auto',f:'전투',n:'오토 전투만',g:()=>'전투는 전부 오토(일반 전투 한정)'},
+ {k:'pack',f:'던전',n:'테마팩 랜덤',g:()=>'테마팩은 눈 감고 왼쪽 것'}
+];
+
+let S={off:{},coff:{},custom:[],hist:[],nc:1};
+const allOff=()=>{G.forEach(g=>g.items.forEach(i=>S.off[g.id+':'+i[0]]=true))};
+try{
+ const s=JSON.parse(localStorage.getItem('lcb-md-roulette-v3')||'null');
+ if(s)S=Object.assign(S,s);
+ else{const o=JSON.parse(localStorage.getItem('lcb-md-roulette-v2')||'null');if(o){S.custom=o.custom||[];S.hist=o.hist||[];S.coff=o.coff||{};S.nc=o.nc??1}allOff()}
+}catch(e){allOff()}
+const save=()=>{try{localStorage.setItem('lcb-md-roulette-v3',JSON.stringify(S))}catch(e){}};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function pool(){
+ const p=[];
+ G.forEach(g=>g.items.forEach(i=>{if(!S.off[g.id+':'+i[0]])p.push({n:i[0],t:i[1],g:g.name})}));
+ S.custom.forEach(n=>{if(!S.off['cu:'+n])p.push({n,t:'직접 추가한 덱.',g:'내 덱'})});
+ return p;
+}
+
+function renderGroups(){
+ const all=[...G,{id:'cu',name:'내 덱',items:S.custom.map(n=>[n])}].filter(g=>g.items.length);
+ $('groups').innerHTML=all.map(g=>`<div class="grp"><header><b>${esc(g.name)}</b><span><button class="mini" data-all="${g.id}">전체</button><button class="mini" data-none="${g.id}">해제</button></span></header><div class="chips">${
+  g.items.map(i=>`<button class="chip" aria-pressed="${!S.off[g.id+':'+i[0]]}" data-k="${esc(g.id+':'+i[0])}">${esc(i[0])}${g.id==='cu'?`<em class="x" data-del="${esc(i[0])}" aria-label="삭제">✕</em>`:''}</button>`).join('')}</div></div>`).join('');
+ const n=pool().length;
+ $('count').textContent=n?`지금 원판에 ${n}개`+(n<2?' · 1개 더 골라주세요':''):'원판이 비어 있어요. 돌리고 싶은 덱을 눌러 올려 주세요.';
+}
+function renderCons(){
+ $('nseg').innerHTML=[0,1,2,3].map(n=>`<button aria-pressed="${S.nc===n}" data-n="${n}">${n}</button>`).join('');
+ $('cons').innerHTML=C.map(c=>`<button class="chip" aria-pressed="${!S.coff[c.k]}" data-c="${c.k}">${esc(c.n)}</button>`).join('');
+}
+
+const cv=$('wheel'),cx=cv.getContext('2d');
+let rot=0;
+function draw(){
+ const p=pool(),W=1000,O=492,R=404,G='#f2b632',D='#7a5c22';
+ cx.clearRect(0,0,W,W);
+ cx.save();cx.translate(500,500);
+ const ring=(r,w,c)=>{cx.beginPath();cx.arc(0,0,r,0,7);cx.lineWidth=w;cx.strokeStyle=c;cx.stroke()};
+ cx.beginPath();for(let i=0;i<=240;i++){const a=i*Math.PI/120,r=i%2?O:O-9;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();
+ cx.fillStyle='#8a6420';cx.fill();
+ cx.beginPath();cx.arc(0,0,O-12,0,7);cx.fillStyle='#000';cx.fill();
+ ring(O-14,5,G);ring(O-24,1.5,D);
+ const N=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+ cx.fillStyle='#d9c79e';cx.textAlign='center';cx.textBaseline='middle';cx.font='700 30px "Noto Serif KR",serif';
+ N.forEach((n,i)=>{const a=i*Math.PI/6-Math.PI/2;cx.save();cx.translate(Math.cos(a)*440,Math.sin(a)*440);cx.fillText(n,0,0);cx.restore()});
+ for(let i=0;i<60;i++){if(i%5===0)continue;const a=i*Math.PI/30;cx.beginPath();cx.moveTo(Math.cos(a)*(O-28),Math.sin(a)*(O-28));cx.lineTo(Math.cos(a)*(O-38),Math.sin(a)*(O-38));cx.lineWidth=2;cx.strokeStyle=D;cx.stroke()}
+ ring(R+6,3,G);
+ cx.rotate(rot);
+ if(p.length){
+  const a=2*Math.PI/p.length;
+  p.forEach((d,i)=>{
+   cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,i*a,(i+1)*a);cx.closePath();
+   const g=cx.createRadialGradient(0,0,60,0,0,R);
+   g.addColorStop(0,'#000');g.addColorStop(1,i%4===0?'#5c1117':(i%2?'#262019':'#141210'));
+   cx.fillStyle=g;cx.fill();
+   cx.strokeStyle=D;cx.lineWidth=2;cx.stroke();
+   cx.save();cx.rotate(i*a+a/2);
+   const fs=Math.max(17,Math.min(36,a*R*0.42));
+   cx.font=`900 ${fs}px "Noto Serif KR",serif`;
+   cx.textAlign='right';cx.textBaseline='middle';
+   cx.fillStyle=i%4===0?G:'#ece1c8';
+   let t=d.n;while(cx.measureText(t).width>R-170&&t.length>2)t=t.slice(0,-1);
+   if(t!==d.n)t=t.slice(0,-1)+'…';
+   cx.fillText(t,R-20,2);cx.restore();
+  });
+ }else{cx.beginPath();cx.arc(0,0,R,0,7);cx.fillStyle='#0e0d0c';cx.fill()}
+ cx.beginPath();for(let i=0;i<=48;i++){const a=i*Math.PI/24,r=(i%4<2)?150:136;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();
+ cx.fillStyle='#1a140c';cx.fill();cx.lineWidth=3;cx.strokeStyle='#a87d2a';cx.stroke();
+ for(let k=0;k<6;k++){const a=k*Math.PI/3;cx.beginPath();cx.moveTo(Math.cos(a)*118,Math.sin(a)*118);cx.lineTo(Math.cos(a)*136,Math.sin(a)*136);cx.lineWidth=6;cx.strokeStyle='#a87d2a';cx.stroke()}
+ cx.restore();
+ if(!p.length){cx.save();cx.translate(500,500);cx.fillStyle='#9c8d74';cx.textAlign='center';cx.textBaseline='middle';cx.font='900 32px "Noto Serif KR",serif';cx.fillText('덱을 골라서',0,-280);cx.fillText('원판에 올려 주세요',0,-236);cx.restore()}
+}
+
+function drawCons(){
+ const on=C.filter(c=>!S.coff[c.k]),out=[],used=new Set();
+ const sh=on.slice().sort(()=>Math.random()-.5);
+ for(const c of sh){if(out.length>=S.nc)break;if(used.has(c.f))continue;used.add(c.f);out.push({f:c.f,t:c.g()})}
+ for(const c of sh){if(out.length>=S.nc)break;if(!out.some(o=>o.t===c.g()))out.push({f:c.f,t:c.g()})}
+ return out.slice(0,S.nc);
+}
+
+let spinning=false;
+function spin(){
+ const p=pool();if(spinning||p.length<2)return;
+ spinning=true;$('spin').disabled=true;$('rcards').innerHTML='';
+ const a=2*Math.PI/p.length,k=Math.floor(Math.random()*p.length);
+ const target=-Math.PI/2-(k*a+a/2)-(Math.random()-.5)*a*.7;
+ let delta=((target-rot%(2*Math.PI))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ delta+=2*Math.PI*(reduce?0:6+R(0,2));
+ const start=rot,dur=reduce?10:5000,t0=performance.now();
+ const ease=t=>1-Math.pow(1-t,4);
+ const step=now=>{const t=Math.min(1,(now-t0)/dur);rot=start+delta*ease(t);draw();t<1?requestAnimationFrame(step):done(p[k])};
+ requestAnimationFrame(step);
+}
+function done(d){
+ spinning=false;$('spin').disabled=false;
+ const cs=drawCons();
+ $('rsub').textContent='이번 거울던전 편성은';
+ $('rname').textContent=d.n;
+ $('rmeta').innerHTML=`<span class="tag">${esc(d.g)}</span><p class="tip">${esc(d.t)}</p>`;
+ $('rcards').innerHTML=cs.map((c,i)=>`<div class="card" style="animation-delay:${i*.15}s"><small>제약 · ${esc(c.f)}</small><b>${esc(c.t)}</b></div>`).join('');
+ const r=$('res');r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');
+ S.hist.unshift({n:d.n,c:cs.map(c=>c.t)});S.hist=S.hist.slice(0,10);save();renderHist();
+}
+function renderHist(){
+ $('hist').innerHTML=S.hist.length?S.hist.map(h=>`<li><b>${esc(h.n)}</b><span>${h.c&&h.c.length?esc(h.c.join(' · ')):'제약 없음'}</span></li>`).join(''):'<li><span>아직 기록이 없어요.</span></li>';
+}
+
+$('spin').addEventListener('click',spin);
+$('groups').addEventListener('click',e=>{
+ const del=e.target.closest('[data-del]');
+ if(del){e.stopPropagation();const n=del.dataset.del;S.custom=S.custom.filter(x=>x!==n);delete S.off['cu:'+n];save();renderGroups();draw();return}
+ const b=e.target.closest('button');if(!b||spinning)return;
+ if(b.dataset.k){const k=b.dataset.k;if(S.off[k])delete S.off[k];else S.off[k]=true}
+ const gid=b.dataset.all||b.dataset.none;
+ if(gid){const items=gid==='cu'?S.custom:G.find(g=>g.id===gid).items.map(i=>i[0]);
+  items.forEach(n=>{const k=gid+':'+n;if(b.dataset.all)delete S.off[k];else S.off[k]=true})}
+ save();renderGroups();draw();
+});
+document.querySelector('.side').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.n!=null){S.nc=+b.dataset.n}
+ else if(b.dataset.c){const k=b.dataset.c;if(S.coff[k])delete S.coff[k];else S.coff[k]=true}
+ else if(b.dataset.call!=null){C.forEach(c=>{if(b.dataset.call==='1')delete S.coff[c.k];else S.coff[c.k]=true})}
+ else return;
+ save();renderCons();
+});
+$('addf').addEventListener('submit',e=>{
+ e.preventDefault();const v=$('addi').value.trim();
+ if(v&&!S.custom.includes(v)){S.custom.push(v);save();renderGroups();draw()}
+ $('addi').value='';
+});
+$('clr').addEventListener('click',()=>{S.hist=[];save();renderHist()});
+
+renderGroups();renderCons();renderHist();draw();
+document.fonts&&document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
